@@ -38,6 +38,28 @@ HiVideoPlayer, HiPQTools y el launcher de fábrica están en `E:\Proyectos\IPTV\
 `packages-f.txt`, `getprop.txt` y los ajustes. Por pedido del usuario **no se respaldaron las carpetas completas de `/system`**
 y no hay `restore.ps1`: lo borrado de `/system` solo se recupera reinstalando esos APK o con el firmware original.
 
+## Segunda caja del mismo modelo (192.168.1.13, 2026-11-17) — diferencias
+- Mismo ADB en el 3222. `remount` falla ("/ superblock failed"): `/system` está como `/dev/root` y el bloque `mmcblk0p17` viene en
+  solo lectura. Con `adb root` + `blockdev --setrw /dev/block/mmcblk0p17` + `mount -o rw,remount /` se puede borrar (se revierte al reiniciar).
+- Traía más software ajeno: `com.hivendor.android.hiRMService` (**servicio de accesibilidad** activo, con `INSTALL_PACKAGES` y
+  `WRITE_SECURE_SETTINGS`; seguía vivo tras `pm disable-user` y volvió a poner sysplugin/tvh y su entrada en
+  `enabled_accessibility_services` antes de borrarle la carpeta), `com.androidytx.store` y `com.hpplay.happyplay.aw` (con
+  `INSTALL_PACKAGES`). En `/system/preinstall` hay 288 MB de apps (Netflix, Disney, Chrome, Kodi...) que instala `preinstall.sh`
+  en el primer arranque; se borró la carpeta.
+- Orden que funcionó: apagar → desinstalar usuario → borrar de `/system` (incluido `HiRMService`) → desinstalar de nuevo lo que
+  reapareció → vaciar `enabled_accessibility_services` → arranque en frío → comprobar.
+- `Tubesky.apk` es el Play Store (`com.android.vending`) con otro nombre: firma moderna arrancada, versión vieja; el que corre
+  (actualizado en `/data/app`) lleva la firma real de Google. No se encontró nada dañino en la copia de sistema (análisis parcial).
+- **Reiniciar por adb deja la caja sin Wi-Fi**: hay que desenchufarla y volver a enchufarla.
+
+## Tercera caja (192.168.1.14) y TizenTube
+- `pm uninstall` de un paquete que era app de sistema **actualizada** revierte a la copia de `/system`; si después se borra esa carpeta,
+  la actualización de `/data/app` sigue viva como app normal (aquí `sysplugin`, que al arrancar reinstalaba `tvh`). Orden correcto:
+  borrar de `/system` → volver a `pm uninstall` de los dos → arranque en frío → comprobar.
+- **TizenTube (2.0.2 y 2.0.3) abre pero no reproduce video en esta caja**: Cobalt pide un decodificador seguro
+  (`Failed to find decoder: mime=video/avc|vp9, mustSupportSecure=true`) y la caja no tiene TEE (`ro.media.hp.drm.tee=false`).
+  Cambiar "Códec de Video Preferido" a AVC1 no ayuda. El usuario decidió dejarlo así; alternativa sin probar: SmartTube.
+
 ## Pendiente
 - Cerrar ADB: desactivar Depuración USB y reiniciar; `Test-NetConnection 192.168.1.12 -Port 3222` debe fallar.
 - Sonido, control remoto y reproducción de video no se probaron con la tele (solo capturas de pantalla).
