@@ -13,7 +13,7 @@ falta declarar `<queries>` (eso es de Android 11+); si algún día se sube el ta
 ## Compilación (sin Gradle)
 `build.ps1`: `aapt2 link` (solo manifiesto) → `javac --release 8` → `d8 --min-api 25` → agrega `classes.dex`
 al APK con .NET (`System.IO.Compression`; no hace falta Python) → `zipalign` → `apksigner` con un keystore de depuración
-(`debug.keystore`, se crea solo). Requisitos en el PC: Android SDK con build-tools y una plataforma de API 25 o más, y un JDK.
+(`tv-launcher/debug.keystore`, que está en el repo: todas las PC firman con la misma clave y se puede actualizar el launcher encima sin desinstalarlo; si falta, se crea uno nuevo y la caja rechaza la actualización con `INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Requisitos en el PC: Android SDK con build-tools y una plataforma de API 25 o más, y un JDK.
 El script **detecta solo** lo más nuevo que haya instalado (`ANDROID_HOME`/`ANDROID_SDK_ROOT`/ruta de Android Studio para el
 SDK; `JAVA_HOME`, `~/.jdks`, el `PATH` o el JBR de Android Studio para el JDK) y lo imprime al empezar. Probado con
 build-tools 35 y 36, plataformas android-35 y android-37.0 y un JDK 25. Los avisos de javac/keytool/apksigner salen por stderr y
